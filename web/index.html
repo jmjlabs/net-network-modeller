@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>net-network-modeller — Discrete-Event Packet &amp; Queueing Playground | @jmjlabs</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <div class="eyebrow">@jmjlabs // Category 3 — Networking &amp; Protocols</div>
+      <h1>net-network-modeller</h1>
+      <p class="subtitle">Discrete-event packet network simulator modelling Dijkstra shortest-path routing, work-conserving router FIFO buffers, Drop-Tail vs. RED AQM, TCP Reno AIMD congestion control, and Jain's fairness in Go 1.27 WebAssembly.</p>
+    </div>
+    <div id="wasmStatus" class="runtime-badge">Booting Go 1.27 WASM...</div>
+  </header>
+
+  <main class="grid-layout">
+    <section class="panel">
+      <div class="panel-title">
+        <span>Bottleneck Link &amp; Queue Discipline</span>
+        <span>Discrete-Event Heap</span>
+      </div>
+
+      <div class="preset-bar">
+        <button type="button" data-preset="bloat">Bufferbloat (120-Pkt DropTail)</button>
+        <button type="button" data-preset="red">Shallow RED AQM (20-Pkt)</button>
+        <button type="button" data-preset="udp">UDP Starving TCP AIMD</button>
+        <button type="button" data-preset="lossy">2% Wireless Link Loss</button>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="bwMbps">WAN Bottleneck Capacity (Mbps)</label>
+          <input id="bwMbps" type="number" min="1" max="200" value="10" />
+        </div>
+        <div class="field-group">
+          <label for="propMs">One-Way Propagation Delay (ms)</label>
+          <input id="propMs" type="number" min="1" max="300" value="15" />
+        </div>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="qPkts">Router Buffer Size (Packets)</label>
+          <input id="qPkts" type="number" min="4" max="256" value="120" />
+        </div>
+        <div class="field-group">
+          <label for="aqm">Queue Discipline (AQM)</label>
+          <select id="aqm">
+            <option value="droptail" selected>Drop-Tail FIFO</option>
+            <option value="red">RED (Random Early Detection)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="lossPct">Random Physical Packet Loss (%)</label>
+          <input id="lossPct" type="number" min="0" max="30" step="0.5" value="0" />
+        </div>
+        <div class="field-group">
+          <label for="udpFlow">Competing Cross-Traffic</label>
+          <select id="udpFlow">
+            <option value="false" selected>2 Symmetric TCP Reno AIMD Flows</option>
+            <option value="true">2 TCP AIMD + 1 Unresponsive UDP CBR</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="simBtn" type="button" class="btn-primary">Run 1.5s Discrete-Event Simulation</button>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>Flow Goodput, Queue Occupancy &amp; RTT</span>
+        <span id="eventsBadge">Idle</span>
+      </div>
+
+      <div id="terminalOut" class="terminal-box">Waiting for Go WebAssembly runtime...</div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Jain Fairness</div>
+          <div id="mFair" class="metric-val">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">WAN Utilization</div>
+          <div id="mUtil" class="metric-val">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Flow-A p95 RTT</div>
+          <div id="mRTT" class="metric-val">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">WAN Queue Drops</div>
+          <div id="mDrops" class="metric-val">0</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Jinto Josan — Independent Solution Architect &amp; Systems Engineer</span>
+    <span><a href="https://github.com/jmjlabs/net-network-modeller">github.com/jmjlabs/net-network-modeller</a> &middot; <a href="https://jinto-josan.github.io">jinto-josan.github.io</a></span>
+  </footer>
+
+  <script src="./wasm_exec.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
